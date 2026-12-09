@@ -76,6 +76,7 @@ View::View(QWidget *parent, Recipe *recipe)
     grainpage.view->horizontalHeader()->setSectionsClickable(true);
     grainpage.view->horizontalHeader()->setHighlightSections(false);
 
+    grainpage.view->setColumnWidth(GrainModel::PERCENT, 3*mw);
     grainpage.view->setColumnWidth(GrainModel::NAME, 20*mw);
     grainpage.view->setColumnWidth(GrainModel::WEIGHT, 8*mw);
     grainpage.view->setColumnWidth(GrainModel::EXTRACT, 8*mw);

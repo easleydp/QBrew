@@ -43,7 +43,7 @@ class GrainModel : public QAbstractTableModel {
     Q_OBJECT
 public:
     // model columns
-    enum { NAME, WEIGHT, EXTRACT, COLOR, TYPE, USE, COUNT };
+    enum { PERCENT, NAME, WEIGHT, EXTRACT, COLOR, TYPE, USE, COUNT };
 
     GrainModel(QObject *parent, GrainList *list);
     ~GrainModel();
@@ -69,6 +69,8 @@ signals:
     void modified();
 
 private:
+    double percentage(const Grain &grain) const;
+
     GrainList *list_;
 };
 

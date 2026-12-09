@@ -9,6 +9,8 @@
 
 #include <algorithm>
 #include <QApplication>
+#include <QBrush>
+#include <QColor>
 #include <QMessageBox>
 #include <QPair>
 
@@ -31,6 +33,17 @@ GrainModel::GrainModel(QObject *parent, GrainList *list)
 {}
 
 GrainModel::~GrainModel(){}
+
+double GrainModel::percentage(const Grain &grain) const
+{
+    double totalWeight = 0.0;
+    for (int row = 0; row < list_->count(); ++row) {
+        totalWeight += list_->at(row).weight().amount(Weight::gram);
+    }
+
+    if (totalWeight <= 0.0) return 0.0;
+    return grain.weight().amount(Weight::gram) / totalWeight * 100.0;
+}
 
 //////////////////////////////////////////////////////////////////////////////
 // flush()
@@ -56,9 +69,15 @@ QVariant GrainModel::data(const QModelIndex &index, int role) const
     // row is the entry in the QList
     const Grain &grain = list_->at(index.row());
 
+    if (role == Qt::ToolTipRole && index.column() == PERCENT) {
+        return tr("Percentage of the total fermentables weight");
+    }
+
     // column is the grain "field"
     if (role == Qt::DisplayRole) {
         switch (index.column()) {
+          case PERCENT:
+              return QString::number(percentage(grain), 'f', 0);
           case NAME:
               return grain.name();
           case WEIGHT:
@@ -107,6 +126,8 @@ QVariant GrainModel::data(const QModelIndex &index, int role) const
           default:
               return Qt::AlignRight;
         }
+    } else if (role == Qt::BackgroundRole && index.column() == PERCENT) {
+        return QBrush(QColor(240, 240, 240));
     } else {
         return QVariant();
     }
@@ -158,6 +179,11 @@ bool GrainModel::setData(const QModelIndex &index,
                   list_->removeAt(row);
                   emit modified();
                   endRemoveRows();
+                  if (!list_->isEmpty()) {
+                      emit dataChanged(this->index(0, PERCENT),
+                                       this->index(list_->count() - 1,
+                                                   PERCENT));
+                  }
 
                   deleting = false;
                   return true;
@@ -214,8 +240,12 @@ bool GrainModel::setData(const QModelIndex &index,
     emit modified();
 
     // whole row may have changed
-    emit dataChanged(index.sibling(row, NAME),
+    emit dataChanged(index.sibling(row, PERCENT),
                      index.sibling(row, USE));
+    if (column == WEIGHT && !list_->isEmpty()) {
+        emit dataChanged(this->index(0, PERCENT),
+                         this->index(list_->count() - 1, PERCENT));
+    }
 
     return true;
 }
@@ -236,6 +266,10 @@ bool GrainModel::insertRows(int row, int count, const QModelIndex&)
     list_->insert(row, grain);
     emit modified();
     endInsertRows();
+    if (!list_->isEmpty()) {
+        emit dataChanged(index(0, PERCENT),
+                         index(list_->count() - 1, PERCENT));
+    }
     return true;
 }
 
@@ -261,6 +295,10 @@ bool GrainModel::removeRows(int row, int count, const QModelIndex&)
     list_->removeAt(row);
     emit modified();
     endRemoveRows();
+    if (!list_->isEmpty()) {
+        emit dataChanged(index(0, PERCENT),
+                         index(list_->count() - 1, PERCENT));
+    }
     return true;
 }
 
@@ -272,8 +310,15 @@ bool GrainModel::removeRows(int row, int count, const QModelIndex&)
 QVariant GrainModel::headerData(int section, Qt::Orientation orientation,
                                 int role) const
 {
+    if (orientation == Qt::Horizontal && section == PERCENT &&
+        role == Qt::ToolTipRole) {
+        return tr("Percentage of the total fermentables weight");
+    }
+
     if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
         switch (section) {
+          case PERCENT:
+              return "%";
           case NAME:
               return tr("Grain");
           case WEIGHT:
@@ -303,7 +348,9 @@ Qt::ItemFlags GrainModel::flags(const QModelIndex &index) const
 {
     if (!index.isValid()) return Qt::ItemIsEnabled;
 
-    return QAbstractTableModel::flags(index) | Qt::ItemIsEditable;
+    Qt::ItemFlags itemFlags = QAbstractTableModel::flags(index);
+    if (index.column() != PERCENT) itemFlags |= Qt::ItemIsEditable;
+    return itemFlags;
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -338,6 +385,10 @@ void GrainModel::sort(int column, Qt::SortOrder order)
     foreach(Grain grain, *list_) {
         QString field;
         switch (column) {
+          case PERCENT:
+              field = QString::number(percentage(grain), 'f', 6)
+                          .rightJustified(12, '0');
+              break;
           case NAME:
               field = grain.name();
               break;

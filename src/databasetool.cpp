@@ -68,6 +68,7 @@ DatabaseTool::DatabaseTool(QWidget* parent)
     grainpage.view->horizontalHeader()->setSectionsClickable(true);
     grainpage.view->horizontalHeader()->setHighlightSections(false);
 
+    grainpage.view->setColumnHidden(GrainModel::PERCENT, true);
     grainpage.view->setColumnWidth(GrainModel::NAME, 20*mw);
     grainpage.view->setColumnHidden(GrainModel::WEIGHT, true);
     grainpage.view->setColumnWidth(GrainModel::EXTRACT, 8*mw);

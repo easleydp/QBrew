@@ -2,6 +2,7 @@ Version 0.5.0
 -------------
 
 12/09/2026      - Ported the application from Qt 4 to Qt 6
+12/09/2026      - Added a read-only fermentable-weight percentage column to the Grains table
 
 Version 0.4.1
 -------------
