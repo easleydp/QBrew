@@ -380,6 +380,27 @@ int GrainModel::columnCount(const QModelIndex &) const
 
 void GrainModel::sort(int column, Qt::SortOrder order)
 {
+    if (column == WEIGHT) {
+        QList<QPair<double, Grain> > sortlist;
+        foreach (Grain grain, *list_) {
+            sortlist.append(QPair<double, Grain>(
+                grain.weight().amount(Weight::gram), grain));
+        }
+
+        std::sort(sortlist.begin(), sortlist.end());
+        emit layoutAboutToBeChanged();
+        list_->clear();
+        QPair<double, Grain> pair;
+        foreach (pair, sortlist) {
+            if (order == Qt::AscendingOrder)
+                list_->append(pair.second);
+            else
+                list_->prepend(pair.second);
+        }
+        emit layoutChanged();
+        return;
+    }
+
     QList<QPair<QString,Grain> > sortlist;
 
     foreach(Grain grain, *list_) {

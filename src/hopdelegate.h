@@ -35,8 +35,6 @@
 
 #include <QItemDelegate>
 
-// TODO: inherit from QStyleItemDelegate when available in 4.4
-
 class HopDelegate : public QItemDelegate
 {
     Q_OBJECT
@@ -44,6 +42,8 @@ public:
     HopDelegate(QObject *parent = 0);
     ~HopDelegate();
 
+    void paint(QPainter *painter, const QStyleOptionViewItem &option,
+               const QModelIndex &index) const;
     // create editor widget
     QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
                           const QModelIndex &index) const;

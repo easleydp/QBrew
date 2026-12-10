@@ -409,7 +409,7 @@ int Recipe::calcRagerIBU()
 // TODO: update this (and other) hop calculations
     double bitterness = 0.0;
     foreach(Hop hop, hops_) {
-        bitterness += hop.HBU() * Data::instance()->utilization(hop.time());
+        bitterness += ragerHopIBU(hop);
         // TODO: we should also correct for hop type
     }
     if (size_.amount()) {
@@ -420,6 +420,11 @@ int Recipe::calcRagerIBU()
     // correct for boil gravity
     if (og_ > 1.050) bitterness /= 1.0 + ((og_ - 1.050) / 0.2);
     return qRound(bitterness);
+}
+
+double Recipe::ragerHopIBU(const Hop &hop) const
+{
+    return hop.HBU() * Data::instance()->utilization(hop.time());
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -435,29 +440,91 @@ int Recipe::calcRagerIBU()
 
 int Recipe::calcTinsethIBU()
 {
+    double bitterness = 0.0;
+    foreach(Hop hop, hops_) {
+        bitterness += tinsethHopIBU(hop);
+    }
     const double GPO = 28.3495; // grams per ounce
     const double LPG = 3.785;   // liters per gallon
+    bitterness *= (GPO / LPG) / 100.0;
+    return qRound(bitterness);
+}
 
+double Recipe::tinsethHopIBU(const Hop &hop) const
+{
     const double COEFF1 = 1.65;
     const double COEFF2 = 0.000125;
     const double COEFF3 = 0.04;
     const double COEFF4 = 4.15;
 
-    double ibu;
-    double bitterness = 0.0;
-    foreach(Hop hop, hops_) {
-        ibu = (COEFF1 * pow(COEFF2, (og_ - 1.0))) *
-            (1.0 - exp(-COEFF3 * hop.time())) *
-            (hop.alpha()) * hop.weight().amount(Weight::ounce) * 1000.0;
-        if (size_.amount()) {
-            ibu /= (size_.amount(Volume::gallon) * COEFF4);
-        } else {
-            ibu = 0.0;
-        }
-        bitterness += ibu;
+    double ibu = (COEFF1 * pow(COEFF2, (og_ - 1.0))) *
+        (1.0 - exp(-COEFF3 * hop.time())) *
+        (hop.alpha()) * hop.weight().amount(Weight::ounce) * 1000.0;
+    if (size_.amount()) {
+        ibu /= (size_.amount(Volume::gallon) * COEFF4);
+    } else {
+        ibu = 0.0;
     }
-    bitterness *= (GPO / LPG) / 100.0;
-    return qRound(bitterness);
+    return ibu;
+}
+
+QList<double> Recipe::hopIBUContributions() const
+{
+    QList<double> contributions;
+    double total = 0.0;
+    const bool useTinseth = Data::instance()->tinseth();
+
+    foreach (Hop hop, hops_) {
+        const double contribution = useTinseth
+            ? tinsethHopIBU(hop) : ragerHopIBU(hop);
+        contributions.append(contribution);
+        total += contribution;
+    }
+
+    if (useTinseth) {
+        const double conversion = (28.3495 / 3.785) / 100.0;
+        total *= conversion;
+        for (int i = 0; i < contributions.count(); ++i)
+            contributions[i] *= conversion;
+    } else if (size_.amount()) {
+        const double volume = size_.amount(Volume::gallon);
+        total /= volume;
+        for (int i = 0; i < contributions.count(); ++i)
+            contributions[i] /= volume;
+        if (og_ > 1.050) {
+            const double correction = 1.0 + ((og_ - 1.050) / 0.2);
+            total /= correction;
+            for (int i = 0; i < contributions.count(); ++i)
+                contributions[i] /= correction;
+        }
+    } else {
+        total = 0.0;
+        for (int i = 0; i < contributions.count(); ++i)
+            contributions[i] = 0.0;
+    }
+
+    if (total == 0.0 || ibu_ == 0) {
+        for (int i = 0; i < contributions.count(); ++i)
+            contributions[i] = 0.0;
+        return contributions;
+    }
+
+    const double scale = ibu_ / total;
+    double assigned = 0.0;
+    int correctionIndex = 0;
+    for (int i = 1; i < contributions.count(); ++i) {
+        if (contributions.at(i) > contributions.at(correctionIndex))
+            correctionIndex = i;
+    }
+
+    for (int i = 0; i < contributions.count(); ++i) {
+        if (i == correctionIndex) continue;
+        contributions[i] *= scale;
+        assigned += contributions[i];
+    }
+    contributions[correctionIndex] = ibu_ - assigned;
+
+    return contributions;
 }
 
 //////////////////////////////////////////////////////////////////////////////

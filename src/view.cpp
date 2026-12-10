@@ -9,8 +9,8 @@
 
 #include <QComboBox>
 #include <QHeaderView>
-#include <QTableView>
 #include <QLocale>
+#include <QTableView>
 
 #include "data.h"
 #include "recipe.h"
@@ -36,8 +36,7 @@
 
 View::View(QWidget *parent, Recipe *recipe)
     : QWidget(parent), recipe_(recipe), grainmodel_(0), hopmodel_(0),
-      miscmodel_(0), notepage_(0)
-{
+      miscmodel_(0), notepage_(0) {
     ui.setupUi(this);
 
     // get current font information
@@ -76,20 +75,20 @@ View::View(QWidget *parent, Recipe *recipe)
     grainpage.view->horizontalHeader()->setSectionsClickable(true);
     grainpage.view->horizontalHeader()->setHighlightSections(false);
 
-    grainpage.view->setColumnWidth(GrainModel::PERCENT, 3*mw);
-    grainpage.view->setColumnWidth(GrainModel::NAME, 20*mw);
-    grainpage.view->setColumnWidth(GrainModel::WEIGHT, 8*mw);
-    grainpage.view->setColumnWidth(GrainModel::EXTRACT, 8*mw);
-    grainpage.view->setColumnWidth(GrainModel::COLOR, 8*mw);
-    grainpage.view->setColumnWidth(GrainModel::TYPE, 8*mw);
-    grainpage.view->setColumnWidth(GrainModel::USE, 8*mw);
+    grainpage.view->setColumnWidth(GrainModel::PERCENT, 3 * mw);
+    grainpage.view->setColumnWidth(GrainModel::NAME, 20 * mw);
+    grainpage.view->setColumnWidth(GrainModel::WEIGHT, 8 * mw);
+    grainpage.view->setColumnWidth(GrainModel::EXTRACT, 8 * mw);
+    grainpage.view->setColumnWidth(GrainModel::COLOR, 8 * mw);
+    grainpage.view->setColumnWidth(GrainModel::TYPE, 8 * mw);
+    grainpage.view->setColumnWidth(GrainModel::USE, 8 * mw);
 
     // hop page
     widget = new QWidget();
     hoppage.setupUi(widget);
     ui.ingredients->addTab(widget, tr("&Hops"));
 
-    hopmodel_ = new HopModel(this, recipe_->hops());
+    hopmodel_ = new HopModel(this, recipe_->hops(), recipe_);
     hoppage.view->setModel(hopmodel_);
     delegate = new HopDelegate(this);
     hoppage.view->setItemDelegate(delegate);
@@ -99,11 +98,12 @@ View::View(QWidget *parent, Recipe *recipe)
     hoppage.view->horizontalHeader()->setSectionsClickable(true);
     hoppage.view->horizontalHeader()->setHighlightSections(false);
 
-    hoppage.view->setColumnWidth(HopModel::NAME, 20*mw);
-    hoppage.view->setColumnWidth(HopModel::WEIGHT, 8*mw);
-    hoppage.view->setColumnWidth(HopModel::ALPHA, 8*mw);
-    hoppage.view->setColumnWidth(HopModel::TIME, 8*mw);
-    hoppage.view->setColumnWidth(HopModel::TYPE, 8*mw);
+    hoppage.view->setColumnWidth(HopModel::IBU, 6 * mw);
+    hoppage.view->setColumnWidth(HopModel::NAME, 20 * mw);
+    hoppage.view->setColumnWidth(HopModel::WEIGHT, 8 * mw);
+    hoppage.view->setColumnWidth(HopModel::ALPHA, 8 * mw);
+    hoppage.view->setColumnWidth(HopModel::TIME, 8 * mw);
+    hoppage.view->setColumnWidth(HopModel::TYPE, 8 * mw);
 
     // misc page
     widget = new QWidget();
@@ -120,9 +120,9 @@ View::View(QWidget *parent, Recipe *recipe)
     miscpage.view->horizontalHeader()->setSectionsClickable(true);
     miscpage.view->horizontalHeader()->setHighlightSections(false);
 
-    miscpage.view->setColumnWidth(MiscModel::NAME, 20*mw);
-    miscpage.view->setColumnWidth(MiscModel::QUANTITY, 8*mw);
-    miscpage.view->setColumnWidth(MiscModel::TYPE, 8*mw);
+    miscpage.view->setColumnWidth(MiscModel::NAME, 20 * mw);
+    miscpage.view->setColumnWidth(MiscModel::QUANTITY, 8 * mw);
+    miscpage.view->setColumnWidth(MiscModel::TYPE, 8 * mw);
     miscpage.view->horizontalHeader()->setStretchLastSection(true);
 
     // note page
@@ -130,35 +130,31 @@ View::View(QWidget *parent, Recipe *recipe)
     ui.ingredients->addTab(notepage_, tr("&Notes"));
 
     // widget connections
-    connect(grainmodel_, SIGNAL(modified()),
-            this, SLOT(modelModified()));
-    connect(grainpage.addbutton, SIGNAL(clicked()),
-            grainpage.view, SLOT(addIngredient()));
-    connect(grainpage.removebutton, SIGNAL(clicked()),
-            grainpage.view, SLOT(removeIngredient()));
+    connect(grainmodel_, SIGNAL(modified()), this, SLOT(modelModified()));
+    connect(grainpage.addbutton, SIGNAL(clicked()), grainpage.view,
+            SLOT(addIngredient()));
+    connect(grainpage.removebutton, SIGNAL(clicked()), grainpage.view,
+            SLOT(removeIngredient()));
 
-    connect(hopmodel_, SIGNAL(modified()),
-            this, SLOT(modelModified()));
-    connect(hoppage.addbutton, SIGNAL(clicked()),
-            hoppage.view, SLOT(addIngredient()));
-    connect(hoppage.removebutton, SIGNAL(clicked()),
-            hoppage.view, SLOT(removeIngredient()));
+    connect(hopmodel_, SIGNAL(modified()), this, SLOT(modelModified()));
+    connect(hoppage.addbutton, SIGNAL(clicked()), hoppage.view,
+            SLOT(addIngredient()));
+    connect(hoppage.removebutton, SIGNAL(clicked()), hoppage.view,
+            SLOT(removeIngredient()));
 
-    connect(miscmodel_, SIGNAL(modified()),
-            this, SLOT(modelModified()));
-    connect(miscpage.addbutton, SIGNAL(clicked()),
-            miscpage.view, SLOT(addIngredient()));
-    connect(miscpage.removebutton, SIGNAL(clicked()),
-            miscpage.view, SLOT(removeIngredient()));
+    connect(miscmodel_, SIGNAL(modified()), this, SLOT(modelModified()));
+    connect(miscpage.addbutton, SIGNAL(clicked()), miscpage.view,
+            SLOT(addIngredient()));
+    connect(miscpage.removebutton, SIGNAL(clicked()), miscpage.view,
+            SLOT(removeIngredient()));
 
-    connect(ui.titleedit, SIGNAL(textChanged(const QString &)),
-            this, SLOT(setTitle(const QString &)));
-    connect(ui.stylecombo, &QComboBox::textActivated,
-            this, &View::setStyle);
-    connect(ui.breweredit, SIGNAL(textChanged(const QString &)),
-            this, SLOT(setBrewer(const QString &)));
-    connect(ui.sizespin, SIGNAL(valueChanged(double)),
-            this, SLOT(setSize(double)));
+    connect(ui.titleedit, SIGNAL(textChanged(const QString &)), this,
+            SLOT(setTitle(const QString &)));
+    connect(ui.stylecombo, &QComboBox::textActivated, this, &View::setStyle);
+    connect(ui.breweredit, SIGNAL(textChanged(const QString &)), this,
+            SLOT(setBrewer(const QString &)));
+    connect(ui.sizespin, SIGNAL(valueChanged(double)), this,
+            SLOT(setSize(double)));
 
     connect(recipe_, SIGNAL(recipeChanged()), this, SLOT(flush()));
     connect(recipe_, SIGNAL(recipeModified()), this, SLOT(refresh()));
@@ -167,7 +163,9 @@ View::View(QWidget *parent, Recipe *recipe)
     flush();
 }
 
-View::~View() { ; }
+View::~View() {
+    ;
+}
 
 //////////////////////////////////////////////////////////////////////////////
 // Slot Implementations                                                     //
@@ -178,8 +176,7 @@ View::~View() { ; }
 // ----------
 // set the recipe title
 
-void View::setTitle(const QString &title)
-{
+void View::setTitle(const QString &title) {
     recipe_->setTitle(title);
 }
 
@@ -188,8 +185,7 @@ void View::setTitle(const QString &title)
 // ----------
 // set the recipe style
 
-void View::setStyle(const QString &style)
-{
+void View::setStyle(const QString &style) {
     recipe_->setStyle(style);
 }
 
@@ -198,8 +194,7 @@ void View::setStyle(const QString &style)
 // --------
 // set the recipeCombo brewer
 
-void View::setBrewer(const QString &brewer)
-{
+void View::setBrewer(const QString &brewer) {
     recipe_->setBrewer(brewer);
 }
 
@@ -208,8 +203,7 @@ void View::setBrewer(const QString &brewer)
 // ---------
 // set the recipe size
 
-void View::setSize(double size)
-{
+void View::setSize(double size) {
     recipe_->setSize(Volume(size, recipe_->size().unit()));
 }
 
@@ -222,8 +216,7 @@ void View::setSize(double size)
 // ---------------
 // One of the models has been modified
 
-void View::modelModified()
-{
+void View::modelModified() {
     recipe_->recalc();
     recipe_->setModified(true);
 }
@@ -233,8 +226,7 @@ void View::modelModified()
 // -------
 // flush/reset the entire view
 
-void View::flush()
-{
+void View::flush() {
     // save the modified flag to prevent side effects of setting widgets
     bool oldmod = recipe_->modified();
     recipe_->blockSignals(true);
@@ -249,8 +241,8 @@ void View::flush()
     // set style combo to style
     ui.stylecombo->clear();
     ui.stylecombo->addItems(Data::instance()->stylesList());
-    int index = ui.stylecombo->findText(recipe_->style().name(),
-                                        Qt::MatchExactly);
+    int index =
+        ui.stylecombo->findText(recipe_->style().name(), Qt::MatchExactly);
     if (index >= 0) {
         ui.stylecombo->setCurrentIndex(index);
     } else {
@@ -267,8 +259,8 @@ void View::flush()
     miscmodel_->flush();
     notepage_->refresh();
 
-    grainpage.view->sortByColumn(0, Qt::AscendingOrder);
-    hoppage.view->sortByColumn(0, Qt::AscendingOrder);
+    grainpage.view->sortByColumn(GrainModel::WEIGHT, Qt::DescendingOrder);
+    hoppage.view->sortByColumn(HopModel::TIME, Qt::DescendingOrder);
     miscpage.view->sortByColumn(0, Qt::AscendingOrder);
 
     // update style widgets
@@ -278,17 +270,16 @@ void View::flush()
 //////////////////////////////////////////////////////////////////////////////
 // refresh()
 // ---------
-// refresh just the characteristics
+// refresh characteristics and calculated hop values
 
-void View::refresh()
-{
+void View::refresh() {
     const Style &style = recipe_->style();
     QLocale locale = QLocale::system();
 
     // beer style has changed, so update labels in stylelayout_
-    ui.stylebox->setTitle(tr("%1 characteristics",
-                             "Beer style characteristics, e.g. Generic ale")
-                          .arg(ui.stylecombo->currentText()));
+    ui.stylebox->setTitle(
+        tr("%1 characteristics", "Beer style characteristics, e.g. Generic ale")
+            .arg(ui.stylecombo->currentText()));
 
     ui.ogmin->setText(locale.toString(style.OGLow(), 'f', 3));
     ui.ogmax->setText(locale.toString(style.OGHi(), 'f', 3));
@@ -303,8 +294,10 @@ void View::refresh()
     ui.srmrec->setText(locale.toString(recipe_->SRM()) + Resource::DEGREE);
 
     ui.fg->setText(locale.toString(recipe_->FGEstimate(), 'f', 3));
-    ui.abv->setText(QString(tr("%1%"))
-                    .arg(locale.toString(recipe_->ABV() * 100.0, 'f', 1)));
-    ui.abw->setText(QString(tr("%1%"))
-                    .arg(locale.toString(recipe_->ABW() * 100.0, 'f', 1)));
+    ui.abv->setText(QString(tr("%1%")).arg(
+        locale.toString(recipe_->ABV() * 100.0, 'f', 1)));
+    ui.abw->setText(QString(tr("%1%")).arg(
+        locale.toString(recipe_->ABW() * 100.0, 'f', 1)));
+
+    hopmodel_->refreshIBUs();
 }

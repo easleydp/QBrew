@@ -79,7 +79,7 @@ public:
     void setType(const QString &typ);
 
     // return precalculated value for bitterness
-    double HBU();
+    double HBU() const;
 
     // return hop type
     static QStringList typeStringList();
@@ -136,7 +136,7 @@ inline void Hop::setTime(unsigned time)
 inline unsigned Hop::time() const
     { return time_; }
 
-inline double Hop::HBU()
+inline double Hop::HBU() const
     { return hbu_; }
 
 #endif // HOP_H

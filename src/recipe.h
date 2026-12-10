@@ -33,6 +33,7 @@
 #ifndef RECIPE_H
 #define RECIPE_H
 
+#include <QList>
 #include <QObject>
 #include <QString>
 
@@ -114,6 +115,7 @@ public:
     double OG();
     // return bitterness
     int IBU();
+    QList<double> hopIBUContributions() const;
     // return color
     int SRM();
     // return estimated final gravity
@@ -155,6 +157,8 @@ private:
     int calcIBU();
     int calcRagerIBU();
     int calcTinsethIBU();
+    double ragerHopIBU(const Hop &hop) const;
+    double tinsethHopIBU(const Hop &hop) const;
 
     const QString recipeHTML();
     const QString recipeText();

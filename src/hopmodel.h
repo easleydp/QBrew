@@ -39,13 +39,15 @@
 
 #include "hop.h"
 
+class Recipe;
+
 class HopModel : public QAbstractTableModel {
     Q_OBJECT
 public:
     // model columns
-    enum { NAME, WEIGHT, ALPHA, TIME, TYPE, COUNT };
+    enum { IBU, NAME, WEIGHT, ALPHA, TIME, TYPE, COUNT };
 
-    HopModel(QObject *parent, HopList *list);
+    HopModel(QObject *parent, HopList *list, Recipe *recipe = 0);
     ~HopModel();
 
     QVariant data(const QModelIndex &index, int role) const;
@@ -64,12 +66,17 @@ public:
     void sort(int column, Qt::SortOrder order = Qt::AscendingOrder);
 
     void flush();
+    void refreshIBUs();
 
 signals:
     void modified();
 
 private:
+    double ibuContribution(int row) const;
+    double ibuPercentage(int row) const;
+
     HopList *list_;
+    Recipe *recipe_;
 };
 
 #endif // HOPMODEL_H

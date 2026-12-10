@@ -9,11 +9,14 @@
 
 #include <algorithm>
 #include <QApplication>
+#include <QBrush>
+#include <QColor>
 #include <QMessageBox>
 #include <QPair>
 
 #include "data.h"
 #include "hopmodel.h"
+#include "recipe.h"
 
 using namespace Resource;
 
@@ -22,8 +25,8 @@ using namespace Resource;
 // ------------
 // Constructor
 
-HopModel::HopModel(QObject *parent, HopList *list)
-    : QAbstractTableModel(parent), list_(list)
+HopModel::HopModel(QObject *parent, HopList *list, Recipe *recipe)
+    : QAbstractTableModel(parent), list_(list), recipe_(recipe)
 {}
 
 HopModel::~HopModel() {}
@@ -39,6 +42,33 @@ void HopModel::flush()
     endResetModel();
 }
 
+void HopModel::refreshIBUs()
+{
+    if (!list_->isEmpty()) {
+        emit dataChanged(index(0, IBU), index(list_->count() - 1, IBU));
+    }
+}
+
+double HopModel::ibuContribution(int row) const
+{
+    if (!recipe_ || row < 0 || row >= list_->count()) return 0.0;
+
+    const QList<double> contributions = recipe_->hopIBUContributions();
+    return row < contributions.count() ? contributions.at(row) : 0.0;
+}
+
+double HopModel::ibuPercentage(int row) const
+{
+    const QList<double> contributions = recipe_
+        ? recipe_->hopIBUContributions() : QList<double>();
+    if (row < 0 || row >= contributions.count()) return 0.0;
+
+    double total = 0.0;
+    foreach (double contribution, contributions) total += contribution;
+    if (total == 0.0) return 0.0;
+    return contributions.at(row) / total * 100.0;
+}
+
 //////////////////////////////////////////////////////////////////////////////
 // data()
 // ------
@@ -51,10 +81,18 @@ QVariant HopModel::data(const QModelIndex &index, int role) const
 
     // row is the entry in the QList
     const Hop &hop = list_->at(index.row());
+    const double ibu = index.column() == IBU
+        ? ibuContribution(index.row()) : 0.0;
+
+    if (role == Qt::UserRole && index.column() == IBU) {
+        return ibuPercentage(index.row());
+    }
 
     // column is the hop "field"
     if (role == Qt::DisplayRole) {
         switch (index.column()) {
+          case IBU:
+              return ibu;
           case NAME:
               return hop.name();
           case WEIGHT:
@@ -70,6 +108,8 @@ QVariant HopModel::data(const QModelIndex &index, int role) const
         }
     } else if (role == Qt::EditRole) {
         switch (index.column()) {
+          case IBU:
+              return ibu;
           case NAME:
               return hop.name();
           case WEIGHT: {
@@ -92,12 +132,15 @@ QVariant HopModel::data(const QModelIndex &index, int role) const
           case NAME:
           case TYPE:
               return Qt::AlignLeft;
+          case IBU:
           case WEIGHT:
           case ALPHA:
           case TIME:
           default:
               return Qt::AlignRight;
         }
+    } else if (role == Qt::BackgroundRole && index.column() == IBU) {
+        return QBrush(QColor(240, 240, 240));
     } else {
         return QVariant();
     }
@@ -126,6 +169,8 @@ bool HopModel::setData(const QModelIndex &index,
     if (row < list_->count()) hop = list_->value(row);
 
     switch (column) {
+      case IBU:
+          return false;
       case NAME:
           // editing name as several special cases
           name = value.toString();
@@ -147,8 +192,8 @@ bool HopModel::setData(const QModelIndex &index,
                   beginRemoveRows(index.parent(), row, row);
 
                   list_->removeAt(row);
-                  emit modified();
                   endRemoveRows();
+                  emit modified();
 
                   deleting = false;
                   return true;
@@ -200,7 +245,7 @@ bool HopModel::setData(const QModelIndex &index,
 
     // whole row may have changed
     emit dataChanged(index.sibling(row, NAME),
-                     index.sibling(row, TIME));
+                     index.sibling(row, TYPE));
 
     return true;
 }
@@ -219,8 +264,8 @@ bool HopModel::insertRows(int row, int count, const QModelIndex&)
 
     beginInsertRows(QModelIndex(), row, row);
     list_->insert(row, hop);
-    emit modified();
     endInsertRows();
+    emit modified();
     return true;
 }
 
@@ -244,8 +289,8 @@ bool HopModel::removeRows(int row, int count, const QModelIndex&)
 
     beginRemoveRows(QModelIndex(), row, row);
     list_->removeAt(row);
-    emit modified();
     endRemoveRows();
+    emit modified();
     return true;
 }
 
@@ -259,6 +304,8 @@ QVariant HopModel::headerData(int section, Qt::Orientation orientation,
 {
     if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
         switch (section) {
+          case IBU:
+              return "IBU";
           case NAME:
               return tr("Hop");
           case WEIGHT:
@@ -286,7 +333,9 @@ Qt::ItemFlags HopModel::flags(const QModelIndex &index) const
 {
     if (!index.isValid()) return Qt::ItemIsEnabled;
 
-    return QAbstractTableModel::flags(index) | Qt::ItemIsEditable;
+    Qt::ItemFlags itemFlags = QAbstractTableModel::flags(index);
+    if (index.column() != IBU) itemFlags |= Qt::ItemIsEditable;
+    return itemFlags;
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -316,6 +365,55 @@ int HopModel::columnCount(const QModelIndex &) const
 
 void HopModel::sort(int column, Qt::SortOrder order)
 {
+    if (column == TIME) {
+        QList<QPair<QPair<double, double>, Hop> > sortlist;
+        foreach (Hop hop, *list_) {
+            double weight = hop.weight().amount(Weight::gram);
+            if (order == Qt::AscendingOrder) weight = -weight;
+            sortlist.append(QPair<QPair<double, double>, Hop>(
+                QPair<double, double>(hop.time(), weight), hop));
+        }
+
+        std::sort(sortlist.begin(), sortlist.end());
+        emit layoutAboutToBeChanged();
+        list_->clear();
+        QPair<QPair<double, double>, Hop> pair;
+        foreach (pair, sortlist) {
+            if (order == Qt::AscendingOrder)
+                list_->append(pair.second);
+            else
+                list_->prepend(pair.second);
+        }
+        emit layoutChanged();
+        return;
+    }
+
+    if (column == IBU) {
+        QList<QPair<double, Hop> > sortlist;
+        const QList<double> contributions = recipe_
+            ? recipe_->hopIBUContributions() : QList<double>();
+        int row = 0;
+        foreach (Hop hop, *list_) {
+            const double contribution = row < contributions.count()
+                ? contributions.at(row) : 0.0;
+            sortlist.append(QPair<double, Hop>(contribution, hop));
+            ++row;
+        }
+
+        std::sort(sortlist.begin(), sortlist.end());
+        emit layoutAboutToBeChanged();
+        list_->clear();
+        QPair<double, Hop> pair;
+        foreach (pair, sortlist) {
+            if (order == Qt::AscendingOrder)
+                list_->append(pair.second);
+            else
+                list_->prepend(pair.second);
+        }
+        emit layoutChanged();
+        return;
+    }
+
     QList<QPair<QString,Hop> > sortlist;
 
     foreach(Hop hop, *list_) {

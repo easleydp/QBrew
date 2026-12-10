@@ -8,8 +8,11 @@
  ***************************************************************************/
 
 #include <QAbstractItemModel>
+#include <QApplication>
 #include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QPainter>
+#include <QStyle>
 #include <QSpinBox>
 
 #include "data.h"
@@ -20,6 +23,26 @@
 HopDelegate::HopDelegate(QObject *parent) : QItemDelegate(parent) {}
 
 HopDelegate::~HopDelegate() {}
+
+void HopDelegate::paint(QPainter *painter,
+                        const QStyleOptionViewItem &option,
+                        const QModelIndex &index) const
+{
+    if (index.column() != HopModel::IBU) {
+        QItemDelegate::paint(painter, option, index);
+        return;
+    }
+
+    QStyleOptionViewItem itemOption = setOptions(index, option);
+    itemOption.text = QString("%1 (%2%)")
+        .arg(qRound(index.data(Qt::DisplayRole).toDouble()))
+        .arg(qRound(index.data(Qt::UserRole).toDouble()));
+
+    QStyle *style = itemOption.widget
+        ? itemOption.widget->style() : QApplication::style();
+    style->drawControl(QStyle::CE_ItemViewItem, &itemOption, painter,
+                       itemOption.widget);
+}
 
 QWidget *HopDelegate::createEditor(QWidget *parent,
                                      const QStyleOptionViewItem &/*option*/,

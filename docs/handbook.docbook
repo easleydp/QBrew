@@ -76,10 +76,12 @@
         the program window. There are tabs for grains and other
         fermentables, hops, and miscellaneous ingredients.</para>
 
-        <para>You can edit any field of an ingredient by double
-        clicking within it. To enter a new ingredient, double click in
-        the name field of a blank row. To remove an ingredient, set
-        its name field to a blank.</para>
+        <para>You can edit ingredient fields by double clicking within
+        them. The first column of the Hops tab is read-only; it shows
+        each hop addition's estimated IBU contribution and percentage
+        of the recipe's total bitterness. To enter a new ingredient,
+        double click in the name field of a blank row. To remove an
+        ingredient, set its name field to a blank.</para>
 
         <para>The <guilabel>Notes</guilabel> tab of this section allows
         you to enter notes on the recipe and batches. These could be

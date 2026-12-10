@@ -89,6 +89,7 @@ DatabaseTool::DatabaseTool(QWidget* parent)
 
     hoppage.view->verticalHeader()->setDefaultSectionSize(mh);
     hoppage.view->verticalHeader()->hide();
+    hoppage.view->setColumnHidden(HopModel::IBU, true);
     hoppage.view->horizontalHeader()->setSectionsClickable(true);
     hoppage.view->horizontalHeader()->setHighlightSections(false);
 
