@@ -95,8 +95,12 @@ QVariant HopModel::data(const QModelIndex &index, int role) const
               return ibu;
           case NAME:
               return hop.name();
-          case WEIGHT:
-              return hop.weight().toString(3);
+          case WEIGHT: {
+              Weight weight = hop.weight();
+              const Unit &hopunit = Data::instance()->defaultHopUnit();
+              weight.convert(hopunit);
+              return weight.toString(hopunit == Weight::gram ? 0 : 1);
+          }
           case ALPHA:
               return QString::number(hop.alpha(), 'f', 1) + '%';
           case TIME:

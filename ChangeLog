@@ -5,6 +5,7 @@ Version 0.5.0
 12/09/2026      - Added a read-only fermentable-weight percentage column to the Grains table
 12/10/2026      - Added a read-only hop IBU contribution column and updated ingredient sorting
 12/11/2026      - Added configurable SRM/EBC color units
+12/11/2026      - Improved ingredient weight display and unit switching
 
 Version 0.4.1
 -------------

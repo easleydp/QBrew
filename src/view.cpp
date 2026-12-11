@@ -236,7 +236,7 @@ void View::flush() {
     ui.breweredit->setText(recipe_->brewer());
 
     ui.sizespin->setValue(recipe_->size().amount());
-    ui.sizespin->setSuffix(" " + recipe_->size().unit().name());
+    ui.sizespin->setSuffix(" " + recipe_->size().unit().symbol());
 
     // set style combo to style
     ui.stylecombo->clear();
