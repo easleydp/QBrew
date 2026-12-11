@@ -80,8 +80,11 @@ QVariant GrainModel::data(const QModelIndex &index, int role) const
               return QString::number(percentage(grain), 'f', 0);
           case NAME:
               return grain.name();
-          case WEIGHT:
-              return grain.weight().toString(3);
+          case WEIGHT: {
+              Weight weight = grain.weight();
+              weight.convert(Data::instance()->defaultGrainUnit());
+              return weight.toString(2);
+          }
           case EXTRACT:
               return QString::number(grain.extract(), 'f', 3);
           case COLOR:

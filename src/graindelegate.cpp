@@ -43,9 +43,9 @@ QWidget *GrainDelegate::createEditor(QWidget *parent,
 
       case GrainModel::WEIGHT:
           spin = new QDoubleSpinBox(parent);
-          spin->setDecimals(3);
+          spin->setDecimals(2);
           spin->setRange(0.00, 1000.00);
-          spin->setSingleStep(0.25);
+          spin->setSingleStep(0.01);
           spin->setAccelerated(true);
           suffix = " " + Data::instance()->defaultGrainUnit().symbol();
           spin->setSuffix(suffix);

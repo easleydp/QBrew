@@ -68,17 +68,19 @@ QWidget *HopDelegate::createEditor(QWidget *parent,
           combo->installEventFilter(const_cast<HopDelegate*>(this));
           return combo;
 
-      case HopModel::WEIGHT:
+      case HopModel::WEIGHT: {
           if (blank) return 0;
           dspin = new QDoubleSpinBox(parent);
-          dspin->setDecimals(3);
+          const Unit &hopunit = Data::instance()->defaultHopUnit();
+          dspin->setDecimals(hopunit == Weight::gram ? 0 : 1);
           dspin->setRange(0.00, 1000.00);
-          dspin->setSingleStep(0.25);
-          suffix = " " + Data::instance()->defaultHopUnit().symbol();
+          dspin->setSingleStep(hopunit == Weight::gram ? 1.0 : 0.1);
+          suffix = " " + hopunit.symbol();
           dspin->setSuffix(suffix);
           dspin->setAccelerated(true);
           dspin->installEventFilter(const_cast<HopDelegate*>(this));
           return dspin;
+      }
 
       case HopModel::ALPHA:
           if (blank) return 0;
