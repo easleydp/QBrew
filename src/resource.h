@@ -140,6 +140,7 @@ const QByteArray CONF_CALC_EFFICIENCY   = "/efficiency";
 const QByteArray CONF_CALC_MOREY        = "/morey";
 const QByteArray CONF_CALC_TINSETH      = "/tinseth";
 const QByteArray CONF_CALC_UNITS        = "/units";
+const QByteArray CONF_CALC_COLOR_UNITS  = "/colorunits";
 
 //////////////////////////////////////////////////////////////////////////////
 // XML Format Strings (need to be QString)
@@ -236,6 +237,13 @@ const QString tagFORM               = "FORM";
 
 const QByteArray UNIT_METRIC        = QT_TRANSLATE_NOOP("units", "Metric");
 const QByteArray UNIT_US            = QT_TRANSLATE_NOOP("units", "US");
+const QByteArray COLOR_UNIT_SRM     = QT_TRANSLATE_NOOP("color units", "SRM");
+const QByteArray COLOR_UNIT_EBC     = QT_TRANSLATE_NOOP("color units", "EBC");
+
+inline int displayedColor(int srm, const QString &units)
+{
+    return units == COLOR_UNIT_EBC ? qRound(srm * 1.97) : srm;
+}
 
 }; // namespace Resource
 

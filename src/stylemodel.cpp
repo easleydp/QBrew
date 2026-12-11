@@ -70,9 +70,11 @@ QVariant StyleModel::data(const QModelIndex &index, int role) const
           case IBUHI:
               return QString::number(style.ibuhi_);
           case SRMLOW:
-              return QString::number(style.srmlow_);
+              return QString::number(displayedColor(style.srmlow_,
+                                                    Data::instance()->colorUnits()));
           case SRMHI:
-              return QString::number(style.srmhi_);
+              return QString::number(displayedColor(style.srmhi_,
+                                                    Data::instance()->colorUnits()));
           default:
               return QVariant();
         }
@@ -285,9 +287,9 @@ QVariant StyleModel::headerData(int section, Qt::Orientation orientation,
           case IBUHI:
               return tr("Max. IBU");
           case SRMLOW:
-              return tr("Min. SRM");
+              return tr("Min. %1").arg(Data::instance()->colorUnits());
           case SRMHI:
-              return tr("Max. SRM");
+              return tr("Max. %1").arg(Data::instance()->colorUnits());
            default:
               return QVariant();
         }

@@ -40,6 +40,26 @@
        </widget>
       </item>
       <item row="1" column="0" >
+       <widget class="QLabel" name="colorunitslabel" >
+        <property name="text" >
+         <string>Color &amp;units</string>
+        </property>
+        <property name="buddy" >
+         <cstring>colorunits</cstring>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1" >
+       <widget class="QComboBox" name="colorunits" >
+        <property name="whatsThis" >
+         <string>&lt;p>Select whether displayed recipe and style colors are shown in &lt;b>SRM&lt;/b> or &lt;b>EBC&lt;/b>.&lt;/p></string>
+        </property>
+        <property name="duplicatesEnabled" >
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0" >
        <widget class="QLabel" name="efficiencylabel" >
         <property name="text" >
          <string>Mash &amp;efficiency</string>
@@ -49,7 +69,7 @@
         </property>
        </widget>
       </item>
-      <item row="1" column="1" >
+      <item row="2" column="1" >
        <widget class="QDoubleSpinBox" name="efficiency" >
         <property name="whatsThis" >
          <string>&lt;p>Enter the mash efficiency for your brew house&lt;/p></string>
@@ -65,7 +85,7 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="0" >
+      <item row="3" column="0" >
        <widget class="QLabel" name="steeplabel" >
         <property name="text" >
          <string>Steep &amp;yield</string>
@@ -75,7 +95,7 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="1" >
+      <item row="3" column="1" >
        <widget class="QDoubleSpinBox" name="steepyield" >
         <property name="accelerated" >
          <bool>true</bool>
@@ -88,7 +108,7 @@
         </property>
        </widget>
       </item>
-      <item row="3" column="0" colspan="2" >
+      <item row="4" column="0" colspan="2" >
        <widget class="QCheckBox" name="tinseth" >
         <property name="whatsThis" >
          <string>&lt;p>There are two bitterness calculations that QBrew can use.  The default method is to use the &lt;b>Rager&lt;/b> formula. By selecting this check box, you can change the calculation to use the &lt;b>Tinseth&lt;/b> formula.&lt;/p></string>
@@ -101,7 +121,7 @@
         </property>
        </widget>
       </item>
-      <item row="4" column="0" colspan="2" >
+      <item row="5" column="0" colspan="2" >
        <widget class="QCheckBox" name="morey" >
         <property name="whatsThis" >
          <string>&lt;p>There are two color calculations that QBrew can use.  The default method uses the &lt;b>Daniels&lt;/b> formula. By selecting this check box, you can change the calculation to use the &lt;b>Morey&lt;/b> formula.&lt;/p></string>
@@ -134,6 +154,7 @@
  </widget>
  <tabstops>
   <tabstop>units</tabstop>
+  <tabstop>colorunits</tabstop>
   <tabstop>efficiency</tabstop>
   <tabstop>steepyield</tabstop>
   <tabstop>tinseth</tabstop>

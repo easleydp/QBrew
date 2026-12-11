@@ -139,6 +139,9 @@ void Configure::setCalcState(const CalcConfigState &state)
         QStringList list = (QStringList() << UNIT_METRIC << UNIT_US);
         calc_->units->clear();
         calc_->units->addItems(list);
+        QStringList colorlist = (QStringList() << COLOR_UNIT_SRM << COLOR_UNIT_EBC);
+        calc_->colorunits->clear();
+        calc_->colorunits->addItems(colorlist);
 
         // set combo for units string
         int index = calc_->units->findText(state.units, Qt::MatchExactly);
@@ -146,6 +149,13 @@ void Configure::setCalcState(const CalcConfigState &state)
             calc_->units->setCurrentIndex(index);
         } else {
             calc_->units->addItem(state.units);
+        }
+        int colorindex = calc_->colorunits->findText(state.colorunits,
+                                                     Qt::MatchExactly);
+        if (colorindex >= 0) {
+            calc_->colorunits->setCurrentIndex(colorindex);
+        } else {
+            calc_->colorunits->setCurrentIndex(0);
         }
     }
 }
@@ -260,6 +270,7 @@ void Configure::apply()
         state_.calc.morey = calc_->morey->isChecked();
         state_.calc.tinseth = calc_->tinseth->isChecked();
         state_.calc.units = calc_->units->currentText();
+        state_.calc.colorunits = calc_->colorunits->currentText();
         emit calcApply(state_.calc);
     }
 

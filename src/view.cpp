@@ -289,9 +289,13 @@ void View::refresh() {
     ui.ibumax->setText(locale.toString(style.IBUHi()));
     ui.iburec->setText(locale.toString(recipe_->IBU()));
 
-    ui.srmmin->setText(locale.toString(style.SRMLow()) + Resource::DEGREE);
-    ui.srmmax->setText(locale.toString(style.SRMHi()) + Resource::DEGREE);
-    ui.srmrec->setText(locale.toString(recipe_->SRM()) + Resource::DEGREE);
+    const QString colorunits = Data::instance()->colorUnits();
+    ui.srmmin->setText(locale.toString(Resource::displayedColor(style.SRMLow(), colorunits))
+                       + " " + colorunits);
+    ui.srmmax->setText(locale.toString(Resource::displayedColor(style.SRMHi(), colorunits))
+                       + " " + colorunits);
+    ui.srmrec->setText(locale.toString(Resource::displayedColor(recipe_->SRM(), colorunits))
+                       + " " + colorunits);
 
     ui.fg->setText(locale.toString(recipe_->FGEstimate(), 'f', 3));
     ui.abv->setText(QString(tr("%1%")).arg(

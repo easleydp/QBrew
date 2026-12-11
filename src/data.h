@@ -131,6 +131,9 @@ public:
     // set srm calc method
     bool morey();
     void setMorey(bool morey);
+    // color display units
+    QString colorUnits() const;
+    void setColorUnits(const QString &units);
 
 private:
     Data();
@@ -160,6 +163,7 @@ private:
     double efficiency_;
     bool tinseth_;
     bool morey_;
+    QString colorunits_;
 };
 
 // Inlined Methods ///////////////////////////////////////////////////////////
@@ -243,5 +247,9 @@ inline void Data::setTinseth(bool tinseth) { tinseth_ = tinseth; }
 inline bool Data::morey() { return morey_; }
 
 inline void Data::setMorey(bool morey) { morey_ = morey; }
+
+inline QString Data::colorUnits() const { return colorunits_; }
+
+inline void Data::setColorUnits(const QString &units) { colorunits_ = units; }
 
 #endif // DATA_H

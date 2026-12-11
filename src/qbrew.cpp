@@ -95,6 +95,7 @@ void QBrew::initialize(const QString &filename)
     data_->setSteepYield(state_.calc.steepyield);
     data_->setTinseth(state_.calc.tinseth);
     data_->setMorey(state_.calc.morey);
+    data_->setColorUnits(state_.calc.colorunits);
 
     // create recipe
     recipe_ = new Recipe(this);
@@ -783,6 +784,9 @@ void QBrew::applyCalcState(const CalcConfigState &state)
     if (state.tinseth != oldstate.tinseth) {
         data_->setTinseth(state.tinseth);
     }
+    if (state.colorunits != oldstate.colorunits) {
+        data_->setColorUnits(state.colorunits);
+    }
     if (state.units != oldstate.units) {
         if (state.units == UNIT_METRIC) {
             data_->setDefaultSize(Volume(state_.recipe.batch,
@@ -880,6 +884,8 @@ void QBrew::readConfig()
         config.value(CONF_CALC_TINSETH, state_.calc.tinseth).toBool();
     state_.calc.units =
         config.value(CONF_CALC_UNITS, state_.calc.units).toString();
+    state_.calc.colorunits =
+        config.value(CONF_CALC_COLOR_UNITS, state_.calc.colorunits).toString();
     config.endGroup();
 
     config.endGroup();
@@ -920,6 +926,7 @@ void QBrew::writeConfig()
     config.setValue(CONF_CALC_MOREY, state_.calc.morey);
     config.setValue(CONF_CALC_TINSETH, state_.calc.tinseth);
     config.setValue(CONF_CALC_UNITS, state_.calc.units);
+    config.setValue(CONF_CALC_COLOR_UNITS, state_.calc.colorunits);
     config.endGroup();
 
     config.endGroup();
