@@ -71,12 +71,13 @@ struct RecipeConfigState {
 struct CalcConfigState {
     CalcConfigState()
         : steepyield(0.5), efficiency(0.75), morey(false), tinseth(false),
-          units(Resource::UNIT_US) { ; }
+          units(Resource::UNIT_US), colorunits(Resource::COLOR_UNIT_SRM) { ; }
     double steepyield;
     double efficiency;
     bool morey;
     bool tinseth;
     QString units;
+    QString colorunits;
 };
 
 struct ConfigState

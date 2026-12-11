@@ -163,7 +163,9 @@ const QString Recipe::recipeHTML()
 
     html += th.arg(tr("Recipe Color"));
     html += "<td></td>\n";
-    html += "<td>" + QString::number(srm_, 'f', 0) + tr(" SRM</td>\n");
+    const QString colorunits = Data::instance()->colorUnits();
+    const int displayed = displayedColor(srm_, colorunits);
+    html += "<td>" + QString::number(displayed) + " " + colorunits + "</td>\n";
     html += "<td></td>\n";
 
     html += th.arg(tr("Alcohol by Weight"));
@@ -302,8 +304,10 @@ const QString Recipe::recipeText()
         QString::number(og_, 'f', 3) + tr(" OG\n");
     text += tr("Recipe Bitterness: ") +
         QString::number(ibu_, 'f', 0) + tr(" IBU\n");
+    const QString colorunits = Data::instance()->colorUnits();
+    const int displayed = displayedColor(srm_, colorunits);
     text += tr("Recipe Color: ") +
-        QString::number(srm_, 'f', 0) + tr(" SRM\n");
+        QString::number(displayed) + " " + colorunits + "\n";
     text += tr("Estimated FG: ") +
         QString::number(FGEstimate(), 'f', 3) + '\n';
     text += tr("Alcohol by Volume: ") +

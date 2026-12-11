@@ -403,7 +403,9 @@
 
         <para>Use the <guilabel>"Measurement units"</guilabel> control
         to set the measurement units you will be using (US or
-        Metric). Use the <guilabel>"Tinseth"</guilabel> and
+        Metric). Use the <guilabel>"Color units"</guilabel> control
+        to display calculated recipe and style colors in SRM or EBC.
+        SRM is the default. Use the <guilabel>"Tinseth"</guilabel> and
         <guilabel>"Morey"</guilabel> controls to alter the bitterness
         and color calculations. <guilabel>"Efficiency"</guilabel> sets
         the mash efficiency for calculations.</para>
@@ -447,6 +449,12 @@
       SRM Beer Color" &lt;http://hbd.org/babble/Color.htm&gt;, and
       "Beer's Law"
       &lt;http://www.brewingtechniques.com/brewingtechniques/beerslaw/morey.html&gt;.</para>
+
+      <para>When <abbrev>EBC</abbrev> is selected in the Color units
+      setting, QBrew converts the internal SRM value by multiplying it
+      by 1.97 and rounds the displayed result to the nearest whole
+      number. Regardless of this setting, grain specifications always
+      specify ingredient color in degrees Lovibond.</para>
 
       <para>Final gravity is assumed to be 25% of the
       <abbrev>OG</abbrev>. Looking through the <abbrev>AHB</abbrev>

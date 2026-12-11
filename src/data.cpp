@@ -34,7 +34,8 @@ Data::Data()
       defaulthoptype_(Hop::PELLET_STRING), defaultgrainunit_(&Weight::pound),
       defaulthopunit_(&Weight::ounce),  defaultmiscunit_(&Quantity::generic),
       grainmap_(), hopmap_(), miscmap_(), stylemap_(), utable_(),
-      steepyield_(0.5), efficiency_(0.75), tinseth_(true), morey_(true)
+      steepyield_(0.5), efficiency_(0.75), tinseth_(true), morey_(true),
+      colorunits_(Resource::COLOR_UNIT_SRM)
 { ; }
 
 // Private destructor
@@ -69,6 +70,7 @@ void Data::initialize(const ConfigState &state)
     setDefaultHopType(state.recipe.hoptype);
     setDefaultMiscUnit(Quantity::generic);
     setEfficiency(state.calc.efficiency);
+    setColorUnits(state.calc.colorunits);
 
     // load data file - look in standard locations
     // TODO: use QDesktopServices in next non-bugfix release (0.5.0)
