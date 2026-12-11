@@ -4,6 +4,7 @@ Version 0.5.0
 12/09/2026      - Ported the application from Qt 4 to Qt 6
 12/09/2026      - Added a read-only fermentable-weight percentage column to the Grains table
 12/10/2026      - Added a read-only hop IBU contribution column and updated ingredient sorting
+12/11/2026      - Added configurable SRM/EBC color units
 
 Version 0.4.1
 -------------
