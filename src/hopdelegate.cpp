@@ -34,6 +34,8 @@ void HopDelegate::paint(QPainter *painter,
     }
 
     QStyleOptionViewItem itemOption = setOptions(index, option);
+    itemOption.backgroundBrush =
+        index.data(Qt::BackgroundRole).value<QBrush>();
     itemOption.text = QString("%1 (%2%)")
         .arg(qRound(index.data(Qt::DisplayRole).toDouble()))
         .arg(qRound(index.data(Qt::UserRole).toDouble()));
