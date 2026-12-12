@@ -46,9 +46,10 @@ bool RecipeReader::isRecipeFormat()
     if (name() != tagRecipe) return false;
 
     // check application
-    if (attributes().value(attrApplication) != PACKAGE) {
+    const QString packageName = QString::fromLatin1(PACKAGE);
+    if (attributes().value(attrApplication).toString() != packageName) {
         // check generator if no application
-        if (attributes().value(attrGenerator) != PACKAGE) {
+        if (attributes().value(attrGenerator).toString() != packageName) {
             return false;
         }
     }
@@ -64,6 +65,7 @@ bool RecipeReader::isRecipeFormat()
 bool RecipeReader::readRecipe(Recipe *recipe)
 {
     QString buf;
+    const QString packageName = QString::fromLatin1(PACKAGE);
     bool grainsflag=false, hopsflag=false, miscsflag=false;
 
     // parse file
@@ -74,8 +76,8 @@ bool RecipeReader::readRecipe(Recipe *recipe)
             // recipe root tag
             if (name() == tagRecipe) {
                 // check application or generator
-                if (attributes().value(attrApplication) != PACKAGE) {
-                    if (attributes().value(attrGenerator) != PACKAGE) {
+                if (attributes().value(attrApplication).toString() != packageName) {
+                    if (attributes().value(attrGenerator).toString() != packageName) {
                         raiseError(QObject::tr("Not a recipe for qbrew"));
                         return false;
                     }
