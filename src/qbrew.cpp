@@ -10,6 +10,8 @@
 #include <QtGui>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QPainter>
+#include <QPixmap>
 #include <QSplashScreen>
 #include <QStyleFactory>
 #include <QWhatsThis>
@@ -61,8 +63,20 @@ void QBrew::initialize(const QString &filename)
     // show splashscreen
     if (state_.general.showsplash
         && QFile::exists(dataBase() + tr("splash.png"))) {
-        QSplashScreen *splash = new QSplashScreen(dataBase() + tr("splash.png"),
-						 Qt::WindowStaysOnTopHint);
+        QPixmap splashPixmap(dataBase() + tr("splash.png"));
+        QPainter painter(&splashPixmap);
+        QFont font = painter.font();
+        font.setBold(true);
+        font.setPixelSize(15);
+        painter.setFont(font);
+        painter.setPen(QColor(128, 128, 128));
+        painter.drawText(QRect(145, 176, 160, 24),
+                         Qt::AlignHCenter | Qt::AlignVCenter,
+                         tr("version %1").arg(VERSION));
+        painter.end();
+
+        QSplashScreen *splash = new QSplashScreen(splashPixmap,
+                                                  Qt::WindowStaysOnTopHint);
         splash->show();
         QApplication::processEvents();
         QTimer::singleShot(3000, splash, SLOT(close()));

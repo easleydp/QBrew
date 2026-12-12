@@ -8,7 +8,7 @@
 PACKAGE=qbrew
 PROFILE=qbrew.pro
 PREFIX=/usr/local
-QTMINVER=4.3.0
+QTMINVER=6.2.0
 LOGFILE=config.log
 BUILDDIR=.config
 
@@ -73,13 +73,33 @@ qmake_test() {
         if [ -x "$result" ] ; then
             QMAKE=$result
         fi
+        result=$QTDIR/bin/qmake6
+        if [ -x "$result" ] ; then
+            QMAKE=$result
+        fi
         result=$QTDIR/bin/lrelease
+        if [ -x "$result" ] ; then
+            LRELEASE=$result
+        fi
+        result=$QTDIR/bin/lrelease6
         if [ -x "$result" ] ; then
             LRELEASE=$result
         fi
     fi
 
-    # check PATH
+    # check PATH for Qt 6
+    if [ -z "$QMAKE" ] ; then
+        result=`which qmake6 2>/dev/null`
+        if [ -x "$result" ] ; then
+            QMAKE=$result
+        fi
+        result=`which lrelease6 2>/dev/null`
+        if [ -x "$result" ] ; then
+            LRELEASE=$result
+        fi
+    fi
+
+    # check generic Qt 6 names
     if [ -z "$QMAKE" ] ; then
         result=`which qmake 2>/dev/null`
         if [ -x "$result" ] ; then
@@ -105,13 +125,22 @@ qmake_test() {
 
     # check pkg-config
     if [ -z "$QMAKE" ] ; then
-        result=`pkg-config QtCore --variable=exec_prefix 2>/dev/null`
-        if [ ! -z "$result" ] ; then
-            result=$result/bin/qmake
+        execprefix=`pkg-config Qt6Core --variable=exec_prefix 2>/dev/null`
+        if [ ! -z "$execprefix" ] ; then
+            result=$execprefix/bin/qmake6
             if [ -x "$result" ] ; then
                 QMAKE=$result
+            else
+                result=$execprefix/bin/qmake
+                if [ -x "$result" ] ; then
+                    QMAKE=$result
+                fi
             fi
-            result=$result/bin/lrelease
+            result=$execprefix/bin/lrelease6
+            if [ -x "$result" ] ; then
+                LRELEASE=$result
+            fi
+            result=$execprefix/bin/lrelease
             if [ -x "$result" ] ; then
                 LRELEASE=$result
             fi
@@ -135,7 +164,8 @@ qtversion_test() {
     echo -n "Checking Qt version..."
 
     result=`$QMAKE -query QT_VERSION`
-    if [ "$result" '<' "$QTMINVER" ] ; then
+    lowest=`printf '%s\n%s\n' "$QTMINVER" "$result" | sort -V | head -n1`
+    if [ "$lowest" = "$result" ] && [ "$result" != "$QTMINVER" ] ; then
         echo "no!"
         echo "ERROR: incorrect Qt version found: $result"
         echo "ERROR: incorrect Qt version found: $result" >> $LOGFILE
