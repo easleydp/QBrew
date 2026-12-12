@@ -6,6 +6,7 @@
 !define VERSION "0.5.0"
 !define PUBLISHER "Usermode.org"
 !define WEB_SITE "http://www.usermode.org"
+!define RELEASE_DIR "..\release"
 
 !include "MUI.nsh"
 
@@ -17,7 +18,7 @@
 	OutFile "qbrew-install.exe"
 
 	; Folder-selection page
-	InstallDir "$PROGRAMFILES\${PRODUCT}"
+	InstallDir "$PROGRAMFILES64\${PRODUCT}"
 
 	; Remember install folder
 	InstallDirRegKey HKCU "Software\${PRODUCT}" ""
@@ -68,8 +69,7 @@ SectionIn RO
 	SetOutPath $INSTDIR
 
 	; Files to get
-	File /r "C:\qbrew\*"
-	File "${NSISDIR}\Contrib\UIs\modern.exe"
+	File /r "${RELEASE_DIR}\*"
 
 	WriteRegStr HKEY_LOCAL_MACHINE "Software\Microsoft\Windows\CurrentVersion\Uninstall\QBrew" DisplayName "QBrew (remove only)"
 	WriteRegStr HKEY_LOCAL_MACHINE "Software\Microsoft\Windows\CurrentVersion\Uninstall\QBrew" UninstallString "$INSTDIR\Uninstall.exe"
@@ -118,9 +118,11 @@ Section	"Uninstall"
 	Delete "$INSTDIR\qbrewdata"
 	Delete "$INSTDIR\splash.png"
 	Delete "$INSTDIR\qbrew.ico"
-	Delete "$INSTDIR\mingwm10.dll"
-	Delete "$INSTDIR\QtCore4.dll"
-	Delete "$INSTDIR\QtGui4.dll"
+	Delete "$INSTDIR\Qt6*.dll"
+	RMDir /r "$INSTDIR\platforms"
+	RMDir /r "$INSTDIR\styles"
+	RMDir /r "$INSTDIR\imageformats"
+	RMDir /r "$INSTDIR\translations"
 	RMDir "$INSTDIR"
 
 	DeleteRegKey HKEY_LOCAL_MACHINE "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\QBrew"

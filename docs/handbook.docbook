@@ -516,7 +516,7 @@
           <para>There are many useful options in the configure
           script. These options can be displayed by running
           <command>./configure --help</command>. Also please read the
-          INSTALL file for several useful tips.</para>
+          INSTALL.md file for several useful tips.</para>
 
           <para>If you are still having problems after this, then
           write me at <email>qbrew@usermode.org</email>. Please

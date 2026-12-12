@@ -2,8 +2,8 @@ Source: qbrew
 Section: x11
 Priority: extra
 Maintainer: Tobias Quathamer <toddy@debian.org>
-Build-Depends: debhelper (>= 9), libqt4-dev
-Standards-Version: 3.9.3
+Build-Depends: debhelper (>= 13), qt6-base-dev, qt6-tools-dev-tools
+Standards-Version: 4.6.2
 Homepage: http://www.usermode.org/code.html
 
 Package: qbrew

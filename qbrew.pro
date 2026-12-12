@@ -6,6 +6,7 @@
 TARGET = qbrew
 TEMPLATE = app
 CONFIG += qt warn_on
+CONFIG += c++17
 QT += widgets printsupport
 
 MOC_DIR = build
@@ -37,13 +38,8 @@ win32 {
 }
 
 macx {
-    CONFIG += x86 ppc
-    QMAKE_MACOSX_DEPLOYMENT_TARGET = 10.4
-    QMAKE_MAC_SDK = /Developer/SDKs/MacOSX10.4u.sdk
-
     DEFINES += HAVE_ROUND
-    LIBS += -dead-strip
-    QMAKE_POST_LINK=strip qbrew.app/Contents/MacOS/qbrew
+    QMAKE_INFO_PLIST = mac/Info.plist
 
     # install into app bundle
     trans.path = qbrew.app/Contents/Resources/translations
@@ -77,20 +73,25 @@ unix:!macx {
 
     trans.files = translations/*.qm
     data.files = data/* pics/splash.png
-    # Stage runtime assets beside the executable for development builds.
-    QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_quote($$OUT_PWD/doc) &&
-    QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_quote($$OUT_PWD/translations) &&
-    QMAKE_POST_LINK += $$QMAKE_COPY_FILE $$shell_quote($$PWD/data/qbrewdata) $$shell_quote($$OUT_PWD/qbrewdata) &&
-    QMAKE_POST_LINK += $$QMAKE_COPY_FILE $$shell_quote($$PWD/pics/splash.png) $$shell_quote($$OUT_PWD/splash.png) &&
-    QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/translations) $$shell_quote($$OUT_PWD) &&
-    QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/docs/book) $$shell_quote($$OUT_PWD/doc) &&
-    QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/docs/primer) $$shell_quote($$OUT_PWD/doc)
+    doc.files = docs/book/*.html docs/primer/*.html
+    # Stage runtime assets beside the executable for out-of-source builds.
+    SOURCE_DIR = $$clean_path($$PWD)
+    BUILD_DIR = $$clean_path($$OUT_PWD)
+    !equals($$SOURCE_DIR, $$BUILD_DIR) {
+        !contains(CONFIG, configure) {
+            QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_quote($$OUT_PWD/doc) &&
+            QMAKE_POST_LINK += $$QMAKE_MKDIR $$shell_quote($$OUT_PWD/translations) &&
+            QMAKE_POST_LINK += $$QMAKE_COPY_FILE $$shell_quote($$PWD/data/qbrewdata) $$shell_quote($$OUT_PWD/qbrewdata) &&
+            QMAKE_POST_LINK += $$QMAKE_COPY_FILE $$shell_quote($$PWD/pics/splash.png) $$shell_quote($$OUT_PWD/splash.png) &&
+            QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/translations) $$shell_quote($$OUT_PWD) &&
+            QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/docs/book) $$shell_quote($$OUT_PWD/doc) &&
+            QMAKE_POST_LINK += $$QMAKE_COPY_DIR $$shell_quote($$PWD/docs/primer) $$shell_quote($$OUT_PWD/doc)
+        }
+    }
     # The handbook and the primer are installed in a different
     # location. The files README and LICENSE are copied by the
-    # dh_installdocs script
-    #doc.files = docs/book/*.html docs/primer/*.html README LICENSE
-    #INSTALLS += target trans data doc
-    INSTALLS += target trans data
+    # dh_installdocs handles the README and LICENSE.
+    INSTALLS += target trans data doc
 }
 
 RESOURCES = qbrew.qrc

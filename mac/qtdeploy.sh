@@ -7,12 +7,17 @@
 
 ### get system configuration ########################################
 
-# as long as we can find qmake, we don't need QTDIR
-FWPATH=`qmake -query QT_INSTALL_LIBS`
-if [ ! -d $FWPATH/QtGui.framework ] ; then
-    echo "ERROR: cannot find the Qt frameworks. Make sure Qt is installed"
-    echo "and qmake is in your environment path."
-    exit
+QMAKE=${QMAKE:-qmake}
+if ! command -v "$QMAKE" >/dev/null 2>&1; then
+    echo "ERROR: cannot find qmake. Set QMAKE to a Qt 6 qmake executable."
+    exit 1
+fi
+
+QT_HOST_BINS=$("$QMAKE" -query QT_HOST_BINS)
+MACDEPLOYQT=${MACDEPLOYQT:-"$QT_HOST_BINS/macdeployqt"}
+if [ ! -x "$MACDEPLOYQT" ]; then
+    echo "ERROR: cannot find macdeployqt at $MACDEPLOYQT"
+    exit 1
 fi
 
 ### get required user input #########################################
@@ -47,19 +52,6 @@ fi
 echo "application: $APPNAME"
 echo "bundle:      $BUNDLE"
 
-### query binary for frameworks #####################################
-
-echo -n "Using frameworks"
-for n in `otool -L $APPBIN | grep Qt` ; do
-    path=`echo $n | grep Qt`
-    if [ $path ] ; then
-	name=`basename $path`
-	FRAMEWORKS="$FRAMEWORKS $path"
-	echo -n " $name"
-    fi
-done
-echo
-
 ### make install ####################################################
 
 echo "Running make install"
@@ -72,79 +64,10 @@ else
 fi
 strip $APPBIN
 
-### copy over frameworks ############################################
+### deploy Qt 6 frameworks and plugins #############################
 
-mkdir -p $BUNDLE/Contents/Frameworks
-for path in $FRAMEWORKS ; do
-    name=`basename $path`
-    if [ ! -d "$FWPATH/$name.framework" ] ; then
-        echo "ERROR: cannot find $FWPATH/$name.framework"
-        exit
-    fi
-    echo "Copying $name framework"
-    cp -fR $FWPATH/$name.framework $BUNDLE/Contents/Frameworks
-    # strip libs (-x is max allowable for shared libs)
-    strip -x $BUNDLE/Contents/Frameworks/$name.framework/Versions/4/$name
-done
-
-# remove unwanted parts
-find $BUNDLE/Contents/Frameworks | egrep "debug|Headers" | xargs rm -rf
-
-### set the identification names for frameworks #####################
-
-echo -n "Setting framework IDs..."
-
-echo -n "Setting framework IDs..."
-
-for path in $FRAMEWORKS ; do
-    name=`basename $path`
-    echo -n " $name"
-    install_name_tool \
-	-id @executable_path/../Frameworks/$name.framework/Versions/4/$name \
-        $BUNDLE/Contents/Frameworks/$name.framework/Versions/4/$name
-done
-echo
-
-### change framework paths ##########################################
-
-echo -n "Changing framework paths for $APPNAME..."
-for path in $FRAMEWORKS ; do
-    name=`basename $path`
-    echo -n " $name"
-    install_name_tool \
-	-change $path \
-        @executable_path/../Frameworks/$name.framework/Versions/4/$name \
-        $APPBIN
-done
-echo
-
-### change location for bundled frameworks #########################
-
-echo -n "Fixing bundled frameworks..."
-for fwpath in $FRAMEWORKS ; do
-    fwname=`basename $fwpath`
-    echo -n " $fwname"
-    framework="$BUNDLE/Contents/Frameworks/$fwname.framework/Versions/4/$fwname"
-    # get framework dependencies
-    deps=""
-    for n in `otool -LX $framework | grep Qt` ; do
-	dep=`echo $n | grep Qt`
-	if [ $dep ] ; then
-	    deps="$deps $dep"
-	fi
-    done
-    # fix dependency path
-    for path in $deps ; do
-	name=`basename $path`
-	if [ "$name" != "$fwname" ] ; then
-            install_name_tool \
-		-change $path \
-		@executable_path/../Frameworks/$name.framework/Versions/4/$name \
-		$framework
-	fi
-    done
-done
-echo
+echo "Running macdeployqt"
+"$MACDEPLOYQT" "$BUNDLE" -always-overwrite
 
 ### misc cleanup ###############################################
 
@@ -159,7 +82,6 @@ cp -R $BUNDLE $imagedir
 
 # TODO: copy over additional files, if any
 hdiutil create -ov -srcfolder $imagedir -format UDBZ -volname "$APPNAME" "$APPNAME.dmg"
-hdiutil internet-enable -yes "$APPNAME.dmg"
 rm -rf $imagedir
 
 echo "Done"

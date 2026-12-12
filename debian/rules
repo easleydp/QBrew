@@ -19,6 +19,7 @@ generate-xpm:
 # dh_auto_configure does not work with this package, thus
 # we need to call the configure script manually.
 override_dh_auto_configure:
+	QMAKE="$${QMAKE:-qmake6}" LRELEASE="$${LRELEASE:-lrelease6}" \
 	LDFLAGS="-Wl,--as-needed $(LDFLAGS)" ./configure --debug --prefix=/usr
 
 # Install the two pixmaps for the menu
