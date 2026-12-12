@@ -12,6 +12,8 @@
 *.la
 *.a
 Makefile
+.qmake.cache
+.qmake.stash
 *.log
 build/*
 qbrew
